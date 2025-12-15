@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum NfseWhatsappStatus {
+  PENDING
+  SENT
+  FAILED
+  NO_WHATSAPP
+  NO_PHONE
+}
+
+model Company {
+  id             String  @id @default(uuid())
+  name           String
+  cnpj           String
+  nfseEnabled    Boolean @default(false)
+  certPassphrase String? @map("cert_passphrase")
+
+  blingTokens      BlingToken[]
+  nfseWhatsappLogs NfseWhatsappLog[]
+
+  @@map("companies")
+}
+
+model BlingToken {
+  id           String   @id @default(uuid())
+  companyId    String   @map("company_id")
+  accessToken  String   @map("access_token")
+  refreshToken String   @map("refresh_token")
+  scope        String?
+  expiresAt    DateTime @map("expires_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([companyId])
+  @@map("bling_tokens")
+}
+
+model NfseWhatsappLog {
+  id             String             @id @default(uuid())
+  companyId      String
+  nfseId         String
+  contatoId      String?
+  number         String
+  status         NfseWhatsappStatus
+  evolutionMsgId String?
+  errorMessage   String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, nfseId])
+  @@map("nfse_whatsapp_log")
+}
+
+model NfseViewLog {
+  id            String   @id @default(uuid())
+  companyId     String   @map("company_id")
+  chaveAcesso   String   @map("chave_acesso")
+  firstViewedAt DateTime @default(now()) @map("first_viewed_at")
+  lastViewedAt  DateTime @map("last_viewed_at")
+  viewsCount    Int      @default(0) @map("views_count")
+
+  @@unique([companyId, chaveAcesso], name: "company_chave_unique")
+  @@map("nfse_view_log")
+}

@@ -1,0 +1,35 @@
+{
+  "name": "@repo/db",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs --dts",
+    "dev": "tsup src/index.ts --format cjs --dts --watch",
+    "db:generate": "pnpm env:load prisma generate",
+    "db:studio": "pnpm prisma studio",
+    "db:migrate:dev": "pnpm prisma migrate dev",
+    "db:migrate:deploy": "pnpm prisma migrate deploy",
+    "prisma": "pnpm env:load prisma",
+    "db:seed": "pnpm env:load tsx prisma/seed.ts",
+    "env:load": "dotenv -e ../../.env --"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "@repo/env": "workspace:*"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/prettier-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/bcrypt": "^6.0.0",
+    "bcrypt": "^6.0.0",
+    "dotenv-cli": "^7.4.4",
+    "pg": "^8.16.3",
+    "prisma": "^6.19.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3"
+  },
+  "prettier": "@repo/prettier-config"
+}
